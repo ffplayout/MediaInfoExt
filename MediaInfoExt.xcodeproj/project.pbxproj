@@ -1,0 +1,474 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A13000000000000000000018 /* App/MediaInfoApp.swift in App */ = {
+			isa = PBXBuildFile;
+			fileRef = A13000000000000000000001 /* App/MediaInfoApp.swift */;
+		};
+		A13000000000000000000019 /* App/InspectorView.swift in App */ = {
+			isa = PBXBuildFile;
+			fileRef = A13000000000000000000002 /* App/InspectorView.swift */;
+		};
+		A1300000000000000000001A /* Shared/MenuSettings.swift in App */ = {
+			isa = PBXBuildFile;
+			fileRef = A13000000000000000000008 /* Shared/MenuSettings.swift */;
+		};
+		A1300000000000000000001B /* Shared/MediaReader.swift in App */ = {
+			isa = PBXBuildFile;
+			fileRef = A13000000000000000000009 /* Shared/MediaReader.swift */;
+		};
+		A13000000000000000000024 /* FinderExtension/FinderSync.swift in FinderExtension */ = {
+			isa = PBXBuildFile;
+			fileRef = A13000000000000000000005 /* FinderExtension/FinderSync.swift */;
+		};
+		A13000000000000000000025 /* Shared/MenuSettings.swift in FinderExtension */ = {
+			isa = PBXBuildFile;
+			fileRef = A13000000000000000000008 /* Shared/MenuSettings.swift */;
+		};
+		A13000000000000000000026 /* Shared/MediaReader.swift in FinderExtension */ = {
+			isa = PBXBuildFile;
+			fileRef = A13000000000000000000009 /* Shared/MediaReader.swift */;
+		};
+		A1300000000000000000002D /* Finder appex in Embed */ = {
+			isa = PBXBuildFile;
+			fileRef = A13000000000000000000015 /* MediaInfoFinder.appex */;
+			settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); };
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A1300000000000000000002F /* Finder proxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1300000000000000000002E /* Project */;
+			proxyType = 1;
+			remoteGlobalIDString = A1300000000000000000002A;
+			remoteInfo = MediaInfoFinder;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A1300000000000000000001F /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A1300000000000000000002D /* Finder appex in Embed */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		A13000000000000000000001 /* App/MediaInfoApp.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = MediaInfoApp.swift;
+			sourceTree = "<group>";
+		};
+		A13000000000000000000002 /* App/InspectorView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = InspectorView.swift;
+			sourceTree = "<group>";
+		};
+		A13000000000000000000003 /* App/Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		A13000000000000000000005 /* FinderExtension/FinderSync.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FinderSync.swift;
+			sourceTree = "<group>";
+		};
+		A13000000000000000000006 /* FinderExtension/Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		A13000000000000000000008 /* Shared/MenuSettings.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = MenuSettings.swift;
+			sourceTree = "<group>";
+		};
+		A13000000000000000000009 /* Shared/MediaReader.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = MediaReader.swift;
+			sourceTree = "<group>";
+		};
+		A1300000000000000000000A /* Shared/MediaInfoBridge.h */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.c.h;
+			path = MediaInfoBridge.h;
+			sourceTree = "<group>";
+		};
+		A1300000000000000000000C /* Config/Build.xcconfig */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xcconfig;
+			path = Build.xcconfig;
+			sourceTree = "<group>";
+		};
+		A1300000000000000000000D /* Config/App-Local.entitlements */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = App-Local.entitlements;
+			sourceTree = "<group>";
+		};
+		A1300000000000000000000E /* Config/App-Team.entitlements */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = App-Team.entitlements;
+			sourceTree = "<group>";
+		};
+		A1300000000000000000000F /* Config/FinderExtension-Local.entitlements */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = FinderExtension-Local.entitlements;
+			sourceTree = "<group>";
+		};
+		A13000000000000000000010 /* Config/FinderExtension-Team.entitlements */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = FinderExtension-Team.entitlements;
+			sourceTree = "<group>";
+		};
+		A13000000000000000000012 /* Scripts/stage-libraries.sh */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.script.sh;
+			path = stage-libraries.sh;
+			sourceTree = "<group>";
+		};
+		A13000000000000000000014 /* MediaInfoExt.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			path = MediaInfoExt.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		A13000000000000000000015 /* MediaInfoFinder.appex */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			path = MediaInfoFinder.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		A1300000000000000000003A /* Localization */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Localization; sourceTree = "<group>"; };
+		A1300000000000000000003B /* Scripts/stage-localizations.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "stage-localizations.py"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		A13000000000000000000004 /* App group */ = {
+			isa = PBXGroup;
+			children = (
+				A13000000000000000000001 /* App/MediaInfoApp.swift */,
+				A13000000000000000000002 /* App/InspectorView.swift */,
+				A13000000000000000000003 /* App/Info.plist */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		A13000000000000000000007 /* FinderExtension group */ = {
+			isa = PBXGroup;
+			children = (
+				A13000000000000000000005 /* FinderExtension/FinderSync.swift */,
+				A13000000000000000000006 /* FinderExtension/Info.plist */,
+			);
+			path = FinderExtension;
+			sourceTree = "<group>";
+		};
+		A1300000000000000000000B /* Shared group */ = {
+			isa = PBXGroup;
+			children = (
+				A13000000000000000000008 /* Shared/MenuSettings.swift */,
+				A13000000000000000000009 /* Shared/MediaReader.swift */,
+				A1300000000000000000000A /* Shared/MediaInfoBridge.h */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		A13000000000000000000011 /* Config group */ = {
+			isa = PBXGroup;
+			children = (
+				A1300000000000000000000C /* Config/Build.xcconfig */,
+				A1300000000000000000000D /* Config/App-Local.entitlements */,
+				A1300000000000000000000E /* Config/App-Team.entitlements */,
+				A1300000000000000000000F /* Config/FinderExtension-Local.entitlements */,
+				A13000000000000000000010 /* Config/FinderExtension-Team.entitlements */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		A13000000000000000000013 /* Scripts group */ = {
+			isa = PBXGroup;
+			children = (
+				A13000000000000000000012 /* Scripts/stage-libraries.sh */,
+				A1300000000000000000003B /* Scripts/stage-localizations.py */,
+			);
+			path = Scripts;
+			sourceTree = "<group>";
+		};
+		A13000000000000000000016 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A13000000000000000000014 /* MediaInfoExt.app */,
+				A13000000000000000000015 /* MediaInfoFinder.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A13000000000000000000017 /* Root */ = {
+			isa = PBXGroup;
+			children = (
+				A13000000000000000000004 /* App group */,
+				A13000000000000000000007 /* FinderExtension group */,
+				A1300000000000000000000B /* Shared group */,
+				A1300000000000000000003A /* Localization */,
+				A13000000000000000000011 /* Config group */,
+				A13000000000000000000013 /* Scripts group */,
+				A13000000000000000000016 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A13000000000000000000021 /* App */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1300000000000000000001E /* App configurations */;
+			buildPhases = (
+				A1300000000000000000001D /* App Stage Libraries */,
+				A1300000000000000000001C /* App Sources */,
+				A13000000000000000000038 /* Stage App Localizations */,
+				A1300000000000000000001F /* Embed App Extensions */,
+			);
+			buildRules = ();
+			dependencies = (
+				A13000000000000000000020 /* Finder dependency */,
+			);
+			name = MediaInfoExt;
+			productName = MediaInfoExt;
+			productReference = A13000000000000000000014 /* MediaInfoExt.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A1300000000000000000002A /* FinderExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A13000000000000000000029 /* FinderExtension configurations */;
+			buildPhases = (
+				A13000000000000000000028 /* FinderExtension Stage Libraries */,
+				A13000000000000000000027 /* FinderExtension Sources */,
+				A13000000000000000000039 /* Stage Finder Localizations */,
+			);
+			buildRules = ();
+			dependencies = (
+			);
+			name = MediaInfoFinder;
+			productName = MediaInfoFinder;
+			productReference = A13000000000000000000015 /* MediaInfoFinder.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A1300000000000000000002E /* Project */ = {
+			isa = PBXProject;
+			buildConfigurationList = A13000000000000000000032 /* Project configurations */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, de, );
+			mainGroup = A13000000000000000000017 /* Root */;
+			productRefGroup = A13000000000000000000016 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A13000000000000000000021 /* App */,
+				A1300000000000000000002A /* FinderExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		A1300000000000000000001D /* App Stage Libraries */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			alwaysOutOfDate = 1;
+			files = ();
+			name = "Stage MediaInfo Libraries";
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "exec /bin/bash \"$SRCROOT/Scripts/stage-libraries.sh\"\n";
+		};
+		A13000000000000000000028 /* FinderExtension Stage Libraries */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			alwaysOutOfDate = 1;
+			files = ();
+			name = "Stage MediaInfo Libraries";
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "exec /bin/bash \"$SRCROOT/Scripts/stage-libraries.sh\"\n";
+		};
+		A13000000000000000000038 /* Stage App Localizations */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			alwaysOutOfDate = 1;
+			files = ();
+			name = "Stage Localizations";
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "exec /usr/bin/python3 \"$SRCROOT/Scripts/stage-localizations.py\"\n";
+		};
+		A13000000000000000000039 /* Stage Finder Localizations */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			alwaysOutOfDate = 1;
+			files = ();
+			name = "Stage Localizations";
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "exec /usr/bin/python3 \"$SRCROOT/Scripts/stage-localizations.py\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A1300000000000000000001C /* App Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A13000000000000000000018 /* App/MediaInfoApp.swift in App */,
+				A13000000000000000000019 /* App/InspectorView.swift in App */,
+				A1300000000000000000001A /* Shared/MenuSettings.swift in App */,
+				A1300000000000000000001B /* Shared/MediaReader.swift in App */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A13000000000000000000027 /* FinderExtension Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A13000000000000000000024 /* FinderExtension/FinderSync.swift in FinderExtension */,
+				A13000000000000000000025 /* Shared/MenuSettings.swift in FinderExtension */,
+				A13000000000000000000026 /* Shared/MediaReader.swift in FinderExtension */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A13000000000000000000020 /* Finder dependency */ = {
+			isa = PBXTargetDependency;
+			target = A1300000000000000000002A /* FinderExtension */;
+			targetProxy = A1300000000000000000002F /* Finder proxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A13000000000000000000022 /* App Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = MediaInfoExt;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.mediainfoext.app;
+				INFOPLIST_FILE = App/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = "Config/App-$(MEDIAINFO_SIGNING_MODE).entitlements";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+			};
+			name = Debug;
+		};
+		A13000000000000000000023 /* App Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = MediaInfoExt;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.mediainfoext.app;
+				INFOPLIST_FILE = App/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = "Config/App-$(MEDIAINFO_SIGNING_MODE).entitlements";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+			};
+			name = Release;
+		};
+		A1300000000000000000002B /* FinderExtension Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = MediaInfoFinder;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.mediainfoext.app.finder;
+				INFOPLIST_FILE = FinderExtension/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = "Config/FinderExtension-$(MEDIAINFO_SIGNING_MODE).entitlements";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../../../../Frameworks";
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		A1300000000000000000002C /* FinderExtension Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = MediaInfoFinder;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.mediainfoext.app.finder;
+				INFOPLIST_FILE = FinderExtension/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = "Config/FinderExtension-$(MEDIAINFO_SIGNING_MODE).entitlements";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../../../../Frameworks";
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		A13000000000000000000030 /* Project Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A1300000000000000000000C /* Config/Build.xcconfig */;
+			buildSettings = {
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A13000000000000000000031 /* Project Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A1300000000000000000000C /* Config/Build.xcconfig */;
+			buildSettings = {
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A1300000000000000000001E /* App configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A13000000000000000000022 /* App Debug */,
+				A13000000000000000000023 /* App Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A13000000000000000000029 /* FinderExtension configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1300000000000000000002B /* FinderExtension Debug */,
+				A1300000000000000000002C /* FinderExtension Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A13000000000000000000032 /* Project configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A13000000000000000000030 /* Project Debug */,
+				A13000000000000000000031 /* Project Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A1300000000000000000002E /* Project */;
+}

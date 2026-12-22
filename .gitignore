@@ -1,0 +1,6 @@
+/build/
+/DerivedData/
+/com.apple.DeveloperTools/
+.DS_Store
+xcuserdata/
+*.xcuserstate
