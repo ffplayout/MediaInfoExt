@@ -54,3 +54,43 @@ jobs:
           name: MediaInfoExt-macOS
           path: build/installer/*.pkg
           if-no-files-found: error
+
+  release-draft:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: installer
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: MediaInfoExt-macOS
+          path: dist
+
+      - name: Attach installer to a GitHub release draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          shopt -s nullglob
+          installers=(dist/*.pkg)
+          if (( ${#installers[@]} != 1 )) || [[ "${installers[0]}" == *-unsigned.pkg || ! -s "${installers[0]}" ]]; then
+            echo "Expected exactly one signed installer."
+            exit 1
+          fi
+          installer="${installers[0]}"
+
+          release=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -sc --arg tag "$RELEASE_TAG" 'map(.[] | select(.tag_name == $tag)) | sort_by(.draft) | first // empty')
+          if [[ -z "$release" ]]; then
+            flags=(--draft --verify-tag --generate-notes)
+            if [[ "$RELEASE_TAG" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$RELEASE_TAG" "$installer" --repo "$GITHUB_REPOSITORY" "${flags[@]}"
+          elif [[ "$(jq -r '.draft' <<< "$release")" != true ]]; then
+            echo "Release $RELEASE_TAG is already published."
+          elif jq -e --arg name "${installer##*/}" 'any(.assets[]; .name == $name and .state == "uploaded")' <<< "$release" >/dev/null; then
+            echo "The installer is already attached to the draft."
+          else
+            gh release upload "$RELEASE_TAG" "$installer" --repo "$GITHUB_REPOSITORY"
+          fi
