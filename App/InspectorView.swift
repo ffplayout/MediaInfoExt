@@ -157,11 +157,14 @@ struct InspectorView: View {
                     HStack {
                         Label(path, systemImage: "folder")
                         Spacer()
+                        if model.settings.folderBookmarks?[path] == nil || model.foldersNeedingAccess.contains(path) {
+                            Button("Grant Access…") { model.addFolder(replacing: path) }
+                        }
                         Button("Remove", systemImage: "minus.circle") { model.removeFolder(path) }
                             .labelStyle(.iconOnly)
                     }
                 }
-                Button("Add Folder…", systemImage: "plus", action: model.addFolder)
+                Button("Add Folder…", systemImage: "plus") { model.addFolder() }
                     .disabled(MenuSettings.sharedFile == nil)
             }
             if let error = model.settingsError {

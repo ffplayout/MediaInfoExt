@@ -24,6 +24,10 @@ struct MediaInfoApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = InspectorModel()
 
+    func applicationDidBecomeActive(_ notification: Notification) {
+        model.refreshFolderHandoffs()
+    }
+
     func application(_ application: NSApplication, open urls: [URL]) {
         guard let url = urls.first(where: { $0.isFileURL }) else { return }
         model.inspect(url)
@@ -54,7 +58,9 @@ final class InspectorModel: ObservableObject {
     @Published private(set) var error: String?
     @Published private(set) var settings = MenuSettings.load()
     @Published private(set) var settingsError: String?
+    @Published private(set) var foldersNeedingAccess: Set<String> = []
 
+    private let reader = InspectorReader()
     private var request: Task<Void, Never>?
 
     func chooseFile() {
@@ -76,21 +82,20 @@ final class InspectorModel: ObservableObject {
         loading = true
 
         request = Task {
-            let result = await Task.detached(priority: .userInitiated) {
-                Result { try MediaReader.report(url) }
-            }.value
-
-            guard !Task.isCancelled else { return }
-            loading = false
-            switch result {
-            case .success(let report): self.report = report
-            case .failure(let error): self.error = error.localizedDescription
+            do {
+                let report = try await reader.report(url)
+                try Task.checkCancellation()
+                self.report = report
+            } catch {
+                guard !Task.isCancelled else { return }
+                self.error = error.localizedDescription
             }
+            loading = false
         }
     }
 
     func setField(_ field: MenuField, enabled: Bool) {
-        var updated = settings
+        var updated = MenuSettings.load()
         if enabled {
             updated.fields.insert(field)
         } else {
@@ -100,30 +105,76 @@ final class InspectorModel: ObservableObject {
     }
 
     func resetFields() {
-        var updated = settings
+        var updated = MenuSettings.load()
         updated.fields = MenuField.defaults
         save(updated)
     }
 
-    func addFolder() {
+    func addFolder(replacing oldPath: String? = nil) {
         let panel = NSOpenPanel()
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
         panel.prompt = String(localized: "Add")
-        guard panel.runModal() == .OK, let url = panel.url?.standardizedFileURL,
-              !settings.folders.contains(url)
-        else { return }
+        if let oldPath {
+            panel.directoryURL = URL(fileURLWithPath: oldPath, isDirectory: true)
+        }
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let path = url.standardizedFileURL.path
+        guard !MenuSettings.defaultFolders.contains(where: { $0.path == path }) else { return }
 
-        var updated = settings
-        updated.folderPaths.append(url.path)
-        save(updated)
+        do {
+            let bookmark = try FolderAccess.persistentBookmark(for: url)
+            let handoff = try FolderAccess.handoffBookmark(for: url)
+            var updated = MenuSettings.load()
+            if let oldPath, oldPath != path {
+                updated.folderPaths.removeAll { $0 == oldPath }
+                updated.folderBookmarks?.removeValue(forKey: oldPath)
+                updated.folderHandoffs?.removeValue(forKey: oldPath)
+            }
+            if !updated.folderPaths.contains(path) { updated.folderPaths.append(path) }
+            updated.folderBookmarks = updated.folderBookmarks ?? [:]
+            updated.folderBookmarks?[path] = bookmark
+            updated.folderHandoffs = updated.folderHandoffs ?? [:]
+            updated.folderHandoffs?[path] = handoff
+            save(updated)
+            if settingsError == nil {
+                foldersNeedingAccess.remove(path)
+                if let oldPath { foldersNeedingAccess.remove(oldPath) }
+            }
+        } catch {
+            settingsError = String(localized: "Could not grant Finder access to this folder.")
+        }
     }
 
     func removeFolder(_ path: String) {
-        var updated = settings
+        var updated = MenuSettings.load()
         updated.folderPaths.removeAll { $0 == path }
+        updated.folderBookmarks?.removeValue(forKey: path)
+        updated.folderHandoffs?.removeValue(forKey: path)
         save(updated)
+        if settingsError == nil { foldersNeedingAccess.remove(path) }
+    }
+
+    func refreshFolderHandoffs() {
+        var updated = MenuSettings.load()
+        var unavailable: Set<String> = []
+        for path in updated.folderPaths {
+            guard let bookmark = updated.folderBookmarks?[path],
+                  let access = try? FolderAccess(bookmark: bookmark, persistent: true),
+                  let handoff = try? FolderAccess.handoffBookmark(for: access.url)
+            else {
+                unavailable.insert(path)
+                continue
+            }
+            if access.isStale, let refreshed = try? FolderAccess.persistentBookmark(for: access.url) {
+                updated.folderBookmarks?[path] = refreshed
+            }
+            updated.folderHandoffs = updated.folderHandoffs ?? [:]
+            updated.folderHandoffs?[path] = handoff
+        }
+        foldersNeedingAccess = unavailable
+        if updated != settings { save(updated) }
     }
 
     private func save(_ updated: MenuSettings) {
@@ -134,5 +185,13 @@ final class InspectorModel: ObservableObject {
         } catch {
             settingsError = String(localized: "Could not save Finder settings. Check the App Group signing configuration for both targets.")
         }
+    }
+}
+
+// Keep synchronous libmediainfo calls off the main actor and run only one analysis at a time.
+private actor InspectorReader {
+    func report(_ url: URL) throws -> MediaReport {
+        try Task.checkCancellation()
+        return try MediaReader.report(url)
     }
 }

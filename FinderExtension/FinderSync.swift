@@ -3,16 +3,25 @@ import FinderSync
 import os
 
 final class FinderSync: FIFinderSync {
+    private struct MonitoredFolder {
+        let appBookmark: Data
+        let access: FolderAccess
+    }
+
+    private static let folderBookmarkKey = "FinderFolderBookmarks"
     private static let logger = Logger(subsystem: "dev.mediainfoext", category: "Finder")
     private let finder = FIFinderSyncController.default()
     private let reader = MenuReader()
-    private var settings = MenuSettings.load()
+    private var copyValues: [Int: String] = [:]
+    private var nextCopyTag = 1
+    private var activeFolders: [String: MonitoredFolder] = [:]
+    private var settings = MenuSettings()
     private var refreshTimer: Timer?
 
     override init() {
         super.init()
-        finder.directoryURLs = settings.folders
-        Self.logger.notice("Monitoring \(self.settings.folders.count) folders.")
+        refreshSettings()
+        Self.logger.notice("Monitoring \(self.finder.directoryURLs.count) folders.")
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             self?.refreshSettings()
         }
@@ -23,11 +32,48 @@ final class FinderSync: FIFinderSync {
     }
 
     private func refreshSettings() {
-        let updated = MenuSettings.load()
-        if settings.folders != updated.folders {
-            finder.directoryURLs = updated.folders
+        settings = MenuSettings.load()
+        let bookmarks = settings.folderBookmarks ?? [:]
+        let defaults = UserDefaults.standard
+        let stored = defaults.dictionary(forKey: Self.folderBookmarkKey) as? [String: [String: Data]] ?? [:]
+        var updatedStored = stored.filter { path, record in
+            bookmarks[path] != nil && record["app"] == bookmarks[path]
         }
-        settings = updated
+
+        var updatedFolders: [String: MonitoredFolder] = [:]
+        for path in settings.folderPaths {
+            guard let bookmark = bookmarks[path] else { continue }
+            if let existing = activeFolders[path], existing.appBookmark == bookmark {
+                updatedFolders[path] = existing
+                continue
+            }
+
+            let saved = updatedStored[path]?["finder"]
+            let persistent = saved.flatMap { try? FolderAccess(bookmark: $0, persistent: true) }
+            let handoff = settings.folderHandoffs?[path]
+            guard let access = persistent ?? handoff.flatMap({ try? FolderAccess(bookmark: $0, persistent: false) })
+            else { continue }
+
+            updatedFolders[path] = MonitoredFolder(appBookmark: bookmark, access: access)
+            // App-scoped bookmarks belong to their creator. Save a separate one for Finder.
+            if persistent == nil || access.isStale,
+               let finderBookmark = try? FolderAccess.persistentBookmark(for: access.url) {
+                updatedStored[path] = ["app": bookmark, "finder": finderBookmark]
+            }
+        }
+
+        activeFolders = updatedFolders
+        if updatedStored != stored { defaults.set(updatedStored, forKey: Self.folderBookmarkKey) }
+        let folders = Set(MenuSettings.defaultFolders + activeFolders.values.map { $0.access.url })
+        if finder.directoryURLs != folders { finder.directoryURLs = folders }
+    }
+
+    private func folderAccess(for url: URL) -> FolderAccess? {
+        let filePath = url.standardizedFileURL.path
+        return activeFolders.values.lazy.map(\.access).first { access in
+            let folderPath = access.url.standardizedFileURL.path
+            return filePath.hasPrefix(folderPath.hasSuffix("/") ? folderPath : folderPath + "/")
+        }
     }
 
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
@@ -38,8 +84,8 @@ final class FinderSync: FIFinderSync {
         submenu.autoenablesItems = false
         let fields = settings.fields
         if !fields.isEmpty {
-            let summary = reader.summary(for: url)
-            for (index, field) in MenuField.allCases.enumerated() where fields.contains(field) {
+            let summary = reader.summary(for: url, folder: folderAccess(for: url))
+            for field in MenuField.allCases where fields.contains(field) {
                 guard let value = summary[field] else { continue }
                 let row = NSMenuItem(
                     title: "\(field.title): \(value)",
@@ -48,9 +94,17 @@ final class FinderSync: FIFinderSync {
                 )
                 row.indentationLevel = 1
                 row.target = self
-                row.tag = index
+                row.tag = nextCopyTag
+                copyValues[nextCopyTag] = value
+                nextCopyTag += 1
                 submenu.addItem(row)
             }
+        }
+
+        // Keep recent menu snapshots so an action always copies what the menu displayed.
+        if copyValues.count > 256 {
+            let oldestTag = nextCopyTag - 256
+            copyValues = copyValues.filter { $0.key >= oldestTag }
         }
 
         let details = NSMenuItem(
@@ -81,10 +135,7 @@ final class FinderSync: FIFinderSync {
     }
 
     @objc private func copyField(_ sender: NSMenuItem) {
-        let fields = MenuField.allCases
-        guard fields.indices.contains(sender.tag), let url = selectedMediaURL,
-              let value = reader.summary(for: url)[fields[sender.tag]]
-        else { return }
+        guard let value = copyValues[sender.tag] else { return }
 
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
@@ -96,7 +147,9 @@ final class FinderSync: FIFinderSync {
 
         let app = Bundle(for: FinderSync.self).bundleURL
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let folder = folderAccess(for: url)
         NSWorkspace.shared.open([url], withApplicationAt: app, configuration: .init()) { _, error in
+            defer { withExtendedLifetime(folder) {} }
             guard let error else { return }
             Self.logger.error(
                 "Could not open media details: \(error.localizedDescription, privacy: .private)"
@@ -122,7 +175,7 @@ private final class MenuReader {
         cache.countLimit = 64
     }
 
-    func summary(for url: URL) -> [MenuField: String] {
+    func summary(for url: URL, folder: FolderAccess?) -> [MenuField: String] {
         // Finder needs the menu synchronously; allow only one pending read and cap its wait.
         guard available.wait(timeout: .now()) == .success else { return [:] }
         let result = OSAllocatedUnfairLock(initialState: [MenuField: String]())
@@ -130,6 +183,7 @@ private final class MenuReader {
 
         worker.async { [self] in
             defer {
+                withExtendedLifetime(folder) {}
                 available.signal()
                 finished.signal()
             }

@@ -21,7 +21,7 @@ The Finder summary uses the first video and audio tracks. If reading a local fil
 
 ## Configure the Finder menu
 
-Use the **Finder Menu** tab to choose which fields appear and add monitored folders. macOS may ask for permission when the extension first accesses a folder.
+Use the **Finder Menu** tab to choose which fields appear and add monitored folders. macOS may ask for permission when the extension first accesses a folder. Use **Grant Access…** for folders saved by older builds. If a folder becomes unavailable after a restart, open MediaInfoExt to renew the Finder extension's access.
 
 The local ad-hoc build uses the default fields and folders. Shared settings require signing the app and Finder extension with the same Apple Developer team. Set these build settings in Xcode or pass them to `xcodebuild`. Replace `TEAMID` with your team ID.
 

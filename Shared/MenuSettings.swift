@@ -29,6 +29,8 @@ enum MenuField: String, Codable, CaseIterable, Identifiable {
 struct MenuSettings: Codable, Equatable {
     var fields = MenuField.defaults
     var folderPaths: [String] = []
+    var folderBookmarks: [String: Data]?
+    var folderHandoffs: [String: Data]?
 
     static let defaultFolders: [URL] = {
         // Foundation can report the app container as the home directory of a sandboxed process.
@@ -36,10 +38,6 @@ struct MenuSettings: Codable, Equatable {
         let home = URL(fileURLWithPath: accountHome ?? NSHomeDirectory(), isDirectory: true)
         return ["Movies", "Music", "Downloads"].map { home.appendingPathComponent($0, isDirectory: true) }
     }()
-
-    var folders: Set<URL> {
-        Set(Self.defaultFolders + folderPaths.map { URL(fileURLWithPath: $0, isDirectory: true) })
-    }
 
     static var sharedFile: URL? {
         guard let group = Bundle.main.object(forInfoDictionaryKey: "MediaInfoAppGroup") as? String,
@@ -73,5 +71,34 @@ struct MenuSettings: Codable, Equatable {
         }
         guard !ext.isEmpty, let type = UTType(filenameExtension: ext) else { return false }
         return type.conforms(to: .audiovisualContent)
+    }
+}
+
+// Resolve the bookmark before opening the directory and keep access active for the URL's lifetime.
+final class FolderAccess {
+    let url: URL
+    let isStale: Bool
+
+    init(bookmark: Data, persistent: Bool) throws {
+        var stale = false
+        var options: URL.BookmarkResolutionOptions = [.withoutUI, .withoutMounting, .withoutImplicitStartAccessing]
+        if persistent { options.insert(.withSecurityScope) }
+        let resolved = try URL(resolvingBookmarkData: bookmark, options: options, relativeTo: nil, bookmarkDataIsStale: &stale)
+        guard resolved.startAccessingSecurityScopedResource() else { throw CocoaError(.fileReadNoPermission) }
+        url = resolved
+        isStale = stale
+    }
+
+    deinit {
+        url.stopAccessingSecurityScopedResource()
+    }
+
+    static func persistentBookmark(for url: URL) throws -> Data {
+        try url.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess])
+    }
+
+    static func handoffBookmark(for url: URL) throws -> Data {
+        // An implicit bookmark transfers the current read grant to the extension.
+        try url.bookmarkData(options: [.minimalBookmark])
     }
 }

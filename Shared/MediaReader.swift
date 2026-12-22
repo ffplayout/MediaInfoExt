@@ -119,9 +119,11 @@ enum MediaReader {
 
     static func report(_ url: URL) throws -> MediaReport {
         try withFile(url) { handle in
+            try Task.checkCancellation()
             _ = MediaInfo_Option(handle, wide("Output"), wide("JSON"))
             _ = MediaInfo_Option(handle, wide("Complete"), wide("1"))
             guard let output = MediaInfo_Inform(handle, 0) else { throw Failure.unreadable }
+            try Task.checkCancellation()
             return try MediaReport(json: string(output))
         }
     }

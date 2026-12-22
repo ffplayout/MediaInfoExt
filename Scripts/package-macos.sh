@@ -65,9 +65,10 @@ if [[ "$signed" == true ]]; then
 fi
 
 # Build locally signed code first. The distribution signatures are applied to a staged copy.
+brew_prefix="${MEDIAINFO_HOMEBREW_PREFIX:-$(brew --prefix)}"
 xcodebuild -project MediaInfoExt.xcodeproj -scheme MediaInfoExt -configuration Release \
     -destination 'generic/platform=macOS' -derivedDataPath "$project_dir/build" \
-    ARCHS="$arch" ONLY_ACTIVE_ARCH=NO MEDIAINFO_HOMEBREW_PREFIX="${MEDIAINFO_HOMEBREW_PREFIX:-$(brew --prefix)}" \
+    ARCHS="$arch" ONLY_ACTIVE_ARCH=NO MEDIAINFO_HOMEBREW_PREFIX="$brew_prefix" \
     CODE_SIGN_IDENTITY=- MEDIAINFO_SIGNING_MODE=Local MEDIAINFO_APP_GROUP="$app_group" build
 
 root="$work/payload"
@@ -167,6 +168,30 @@ productbuild --synthesize --product "$work/requirements.plist" --package "$compo
 package="$work/MediaInfoExt-$version-$arch$suffix.pkg"
 productbuild --distribution "$work/distribution.xml" --package-path "$work/components" "$package"
 
+# Inspect the actual installer payload without installing it on the build machine.
+pkgutil --expand-full "$package" "$work/expanded"
+installed_app="$work/expanded/MediaInfoExt.pkg/Payload/MediaInfoExt.app"
+test -d "$installed_app/Contents/PlugIns/MediaInfoFinder.appex"
+test -f "$installed_app/Contents/Frameworks/libmediainfo.0.dylib"
+test -f "$installed_app/Contents/Frameworks/libzen.0.dylib"
+notices="$installed_app/Contents/Resources/Licenses"
+for notice in MediaInfoExt libmediainfo libmediainfo-third-party libzen; do
+    cmp "$app/Contents/Resources/Licenses/$notice.txt" "$notices/$notice.txt"
+done
+if [[ -f "$app/Contents/Frameworks/libbrotlidec.1.dylib" ]]; then
+    test -f "$installed_app/Contents/Frameworks/libbrotlidec.1.dylib"
+    test -f "$installed_app/Contents/Frameworks/libbrotlicommon.1.dylib"
+    cmp "$app/Contents/Resources/Licenses/brotli.txt" "$notices/brotli.txt"
+fi
+codesign --verify --deep --strict "$installed_app"
+frameworks="$installed_app/Contents/Frameworks"
+xcrun swiftc -module-cache-path "$work/swift-cache" \
+    -import-objc-header Shared/MediaInfoBridge.h -Xcc "-I$brew_prefix/opt/libmediainfo/include" \
+    -L"$frameworks" -lmediainfo.0 -Xlinker -rpath -Xlinker "$frameworks" \
+    Shared/MediaReader.swift Shared/MenuSettings.swift Scripts/verify-runtime.swift \
+    -o "$work/verify-runtime"
+"$work/verify-runtime" "$frameworks/libmediainfo.0.dylib" "$work/Test – Audio.wav"
+
 if [[ "$signed" == true ]]; then
     signed_package="$work/signed.pkg"
     productsign --keychain "$keychain" --timestamp --sign "$installer_identity" "$package" "$signed_package"
@@ -195,23 +220,6 @@ if [[ "$signed" == true ]]; then
     xcrun stapler validate "$package"
     spctl --assess --type install --verbose "$package"
 fi
-
-# Inspect the actual installer payload without installing it on the build machine.
-pkgutil --expand-full "$package" "$work/expanded"
-installed_app="$work/expanded/MediaInfoExt.pkg/Payload/MediaInfoExt.app"
-test -d "$installed_app/Contents/PlugIns/MediaInfoFinder.appex"
-test -f "$installed_app/Contents/Frameworks/libmediainfo.0.dylib"
-test -f "$installed_app/Contents/Frameworks/libzen.0.dylib"
-notices="$installed_app/Contents/Resources/Licenses"
-for notice in MediaInfoExt libmediainfo libmediainfo-third-party libzen; do
-    cmp "$app/Contents/Resources/Licenses/$notice.txt" "$notices/$notice.txt"
-done
-if [[ -f "$app/Contents/Frameworks/libbrotlidec.1.dylib" ]]; then
-    test -f "$installed_app/Contents/Frameworks/libbrotlidec.1.dylib"
-    test -f "$installed_app/Contents/Frameworks/libbrotlicommon.1.dylib"
-    cmp "$app/Contents/Resources/Licenses/brotli.txt" "$notices/brotli.txt"
-fi
-codesign --verify --deep --strict "$installed_app"
 
 mkdir -p build/installer
 output="build/installer/${package##*/}"
